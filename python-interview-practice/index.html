@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Python Interview Practice</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.32.3/ace.js"></script>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0d1117;color:#e6edf3;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+    .header{background:#161b22;border-bottom:1px solid #30363d;padding:10px 20px;display:flex;align-items:center;gap:16px;flex-shrink:0}
+    .header h1{font-size:17px;font-weight:700;color:#58a6ff;white-space:nowrap}
+    .progress-wrap{flex:1;max-width:280px}
+    .progress-label{font-size:11px;color:#8b949e;margin-bottom:3px}
+    .progress-bar{height:5px;background:#21262d;border-radius:3px;overflow:hidden}
+    .progress-fill{height:100%;background:linear-gradient(90deg,#238636,#2ea043);border-radius:3px;transition:width .3s}
+    .py-status{font-size:11px;padding:3px 10px;border-radius:10px;border:1px solid;white-space:nowrap}
+    .py-status.loading{color:#d29922;border-color:#d29922;background:rgba(210,153,34,.1)}
+    .py-status.ready{color:#2ea043;border-color:#2ea043;background:rgba(46,160,67,.1)}
+    .py-status.error{color:#f85149;border-color:#f85149;background:rgba(248,81,73,.1)}
+    .main{display:flex;flex:1;overflow:hidden}
+    .sidebar{width:270px;background:#161b22;border-right:1px solid #30363d;display:flex;flex-direction:column;flex-shrink:0}
+    .sidebar-head{padding:10px;border-bottom:1px solid #30363d}
+    .search-box{width:100%;padding:7px 10px;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;font-size:13px;outline:none;margin-bottom:7px}
+    .search-box:focus{border-color:#58a6ff}
+    .cat-tabs{display:flex;gap:3px}
+    .cat-tab{flex:1;padding:5px;font-size:11px;font-weight:500;border-radius:4px;cursor:pointer;text-align:center;border:1px solid transparent;color:#8b949e;background:transparent}
+    .cat-tab:hover{color:#e6edf3;background:#21262d}
+    .cat-tab.active{color:#58a6ff;background:rgba(88,166,255,.1);border-color:rgba(88,166,255,.3)}
+    .problem-list{flex:1;overflow-y:auto;padding:6px}
+    .prob-item{padding:9px 10px;border-radius:6px;cursor:pointer;margin-bottom:2px;display:flex;align-items:center;gap:8px;transition:background .1s;border:1px solid transparent}
+    .prob-item:hover{background:#21262d}
+    .prob-item.active{background:rgba(88,166,255,.08);border-color:rgba(88,166,255,.2)}
+    .prob-item.solved .prob-title{color:#2ea043}
+    .check-circle{width:16px;height:16px;border-radius:50%;border:2px solid #30363d;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700}
+    .prob-item.solved .check-circle{background:#238636;border-color:#238636;color:#fff}
+    .prob-info{flex:1;min-width:0}
+    .prob-title{font-size:12px;font-weight:500;color:#e6edf3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .prob-pat{font-size:10px;color:#8b949e;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .diff-badge{font-size:10px;padding:1px 5px;border-radius:8px;font-weight:500;flex-shrink:0}
+    .diff-easy{color:#2ea043;background:rgba(46,160,67,.1)}
+    .diff-medium{color:#d29922;background:rgba(210,153,34,.1)}
+    .diff-hard{color:#f85149;background:rgba(248,81,73,.1)}
+    .content{flex:1;display:flex;flex-direction:column;overflow:hidden}
+    .welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:#8b949e;text-align:center;padding:40px}
+    .welcome h2{font-size:20px;color:#e6edf3;margin-bottom:10px}
+    .welcome p{font-size:14px;max-width:420px;line-height:1.6}
+    .stats{display:flex;gap:16px;margin-top:24px}
+    .stat-card{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:14px 20px;text-align:center}
+    .stat-n{font-size:26px;font-weight:700;color:#58a6ff}
+    .stat-l{font-size:11px;color:#8b949e;margin-top:3px}
+    .kbd{background:#21262d;padding:2px 6px;border-radius:3px;font-family:monospace;font-size:11px;border:1px solid #30363d}
+    #problem-view{display:none;flex-direction:column;height:100%}
+    .prob-panel{height:210px;background:#161b22;border-bottom:1px solid #30363d;overflow-y:auto;padding:16px 20px;flex-shrink:0}
+    .prob-panel-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+    .prob-panel h2{font-size:16px;font-weight:600}
+    .prob-panel p{font-size:13px;color:#8b949e;line-height:1.6;margin-bottom:8px}
+    .pattern-pill{display:inline-flex;align-items:center;gap:5px;background:rgba(88,166,255,.08);border:1px solid rgba(88,166,255,.25);color:#58a6ff;padding:2px 9px;border-radius:10px;font-size:11px;margin-bottom:8px}
+    .examples-head{font-size:11px;font-weight:600;color:#8b949e;text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px}
+    .example-box{background:#0d1117;border:1px solid #21262d;border-radius:5px;padding:7px 10px;font-family:'Courier New',monospace;font-size:12px;margin-bottom:5px;color:#c9d1d9}
+    .key-fns{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+    .key-fn{background:#21262d;border:1px solid #30363d;color:#79c0ff;padding:2px 7px;border-radius:3px;font-family:monospace;font-size:11px}
+    .editor-area{flex:1;display:flex;flex-direction:column;overflow:hidden}
+    .toolbar{background:#161b22;border-bottom:1px solid #30363d;padding:7px 14px;display:flex;align-items:center;gap:7px;flex-shrink:0}
+    .toolbar-label{font-size:12px;font-weight:500;color:#8b949e;flex:1}
+    .btn{padding:5px 13px;border-radius:5px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid;transition:all .15s;display:inline-flex;align-items:center;gap:5px}
+    .btn-run{background:#238636;border-color:#2ea043;color:#fff}
+    .btn-run:hover:not(:disabled){background:#2ea043}
+    .btn-run:disabled{opacity:.5;cursor:not-allowed}
+    .btn-secondary{background:transparent;border-color:#30363d;color:#8b949e}
+    .btn-secondary:hover{background:#21262d;color:#e6edf3}
+    .btn-reset:hover{color:#f85149;border-color:rgba(248,81,73,.4)}
+    #editor{flex:1;font-size:14px}
+    .output-panel{height:190px;background:#0d1117;border-top:1px solid #30363d;display:flex;flex-direction:column;flex-shrink:0}
+    .out-tabs{display:flex;border-bottom:1px solid #30363d;flex-shrink:0}
+    .out-tab{padding:7px 14px;font-size:12px;font-weight:500;cursor:pointer;color:#8b949e;border-bottom:2px solid transparent;transition:all .15s}
+    .out-tab.active{color:#58a6ff;border-bottom-color:#58a6ff}
+    .out-content{flex:1;overflow-y:auto;padding:10px 14px}
+    .test-row{display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border-radius:5px;margin-bottom:5px;font-size:12px;border:1px solid}
+    .test-row.pass{background:rgba(46,160,67,.04);border-color:rgba(46,160,67,.2)}
+    .test-row.fail{background:rgba(248,81,73,.04);border-color:rgba(248,81,73,.2)}
+    .test-row.err{background:rgba(210,153,34,.04);border-color:rgba(210,153,34,.2)}
+    .t-icon{font-size:14px;flex-shrink:0;margin-top:1px}
+    .pass .t-icon{color:#2ea043}.fail .t-icon{color:#f85149}.err .t-icon{color:#d29922}
+    .t-label{font-weight:500;color:#e6edf3;margin-bottom:2px}
+    .t-vals{font-family:monospace;font-size:11px;color:#8b949e;line-height:1.5}
+    .all-pass{background:rgba(46,160,67,.12);color:#2ea043;padding:5px 12px;border-radius:16px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;margin-bottom:10px}
+    .hint-box{background:rgba(88,166,255,.05);border:1px solid rgba(88,166,255,.2);border-radius:6px;padding:10px 14px}
+    .hint-box h4{font-size:11px;font-weight:700;color:#58a6ff;margin-bottom:7px;text-transform:uppercase;letter-spacing:.05em}
+    .hint-box ul{list-style:none}
+    .hint-box li{font-size:13px;color:#8b949e;padding:3px 0;display:flex;align-items:flex-start;gap:7px}
+    .hint-box li::before{content:'→';color:#58a6ff;flex-shrink:0}
+    .sol-warn{background:rgba(210,153,34,.08);border:1px solid rgba(210,153,34,.25);border-radius:5px;padding:7px 12px;font-size:12px;color:#d29922;margin-bottom:8px}
+    .sol-code{background:#0d1117;border:1px solid #21262d;border-radius:6px;padding:14px;font-family:'Courier New',monospace;font-size:12px;color:#e6edf3;overflow-x:auto;white-space:pre-wrap;line-height:1.6}
+    ::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#30363d;border-radius:3px}::-webkit-scrollbar-thumb:hover{background:#484f58}
+  </style>
+</head>
+<body>
+<div class="header">
+  <h1>🐍 Python Interview Practice</h1>
+  <div class="progress-wrap">
+    <div class="progress-label" id="prog-label">0 / 30 solved</div>
+    <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+  <div class="py-status loading" id="py-status">⏳ Loading Python…</div>
+</div>
+
+<div class="main">
+  <div class="sidebar">
+    <div class="sidebar-head">
+      <input class="search-box" id="search-box" placeholder="Search problems or patterns…" type="text">
+      <div class="cat-tabs">
+        <button class="cat-tab active" onclick="setCategory('all',this)">All</button>
+        <button class="cat-tab" onclick="setCategory('strings',this)">Strings</button>
+        <button class="cat-tab" onclick="setCategory('lists',this)">Lists</button>
+        <button class="cat-tab" onclick="setCategory('dicts',this)">Dicts</button>
+      </div>
+    </div>
+    <div class="problem-list" id="problem-list"></div>
+  </div>
+
+  <div class="content">
+    <div class="welcome" id="welcome">
+      <h2>Master Python Interview Patterns</h2>
+      <p>30 carefully selected problems covering the most common patterns for Python technical interviews. Pick a problem from the sidebar to begin.</p>
+      <div class="stats">
+        <div class="stat-card"><div class="stat-n">10</div><div class="stat-l">String Problems</div></div>
+        <div class="stat-card"><div class="stat-n">10</div><div class="stat-l">List Problems</div></div>
+        <div class="stat-card"><div class="stat-n">10</div><div class="stat-l">Dict Problems</div></div>
+      </div>
+      <p style="margin-top:20px;font-size:12px">Press <span class="kbd">Ctrl+Enter</span> to run tests once a problem is loaded.</p>
+    </div>
+
+    <div id="problem-view">
+      <div class="prob-panel" id="prob-panel"></div>
+      <div class="editor-area">
+        <div class="toolbar">
+          <span class="toolbar-label">Python 3 &nbsp;·&nbsp; <span class="kbd">Ctrl+Enter</span> to run</span>
+          <button class="btn btn-secondary btn-reset" onclick="resetCode()">↺ Reset</button>
+          <button class="btn btn-secondary" onclick="showHints()">💡 Hints</button>
+          <button class="btn btn-secondary" onclick="showSolution()">👁 Solution</button>
+          <button class="btn btn-run" id="run-btn" onclick="runCode()" disabled>▶ Run Tests</button>
+        </div>
+        <div id="editor"></div>
+      </div>
+      <div class="output-panel">
+        <div class="out-tabs">
+          <div class="out-tab active" id="tab-tests" onclick="activateTab('tests')">Test Results</div>
+          <div class="out-tab" id="tab-hints" onclick="activateTab('hints')">Hints</div>
+          <div class="out-tab" id="tab-solution" onclick="activateTab('solution')">Solution</div>
+        </div>
+        <div class="out-content" id="out-content">
+          <div style="color:#8b949e;font-size:13px">Run your code to see test results.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────────────────────────────────────
+// PROBLEM DATA — 30 problems: 10 strings, 10 lists, 10 dicts
+// ─────────────────────────────────────────────────────────────────────────────
+const PROBLEMS = [
+  // ── STRINGS ─────────────────────────────────────────────────────────────
+  {
+    id:1, cat:'strings', title:'Reverse a String', diff:'easy',
+    desc:'Return the characters of a string in reverse order. The most fundamental string operation and the gateway to Python slice notation.',
+    pattern:'Slicing  s[::-1]',
+    keyFns:['s[::-1]','reversed(s)'],
+    examples:[{i:'s = "hello"',o:'"olleh"'},{i:'s = "Python"',o:'"nohtyP"'}],
+    starter:`def reverse_string(s: str) -> str:
+    # Python slicing: s[start:end:step]  — step=-1 means backwards
+    pass`,
+    solution:`def reverse_string(s: str) -> str:
+    return s[::-1]`,
+    hints:[
+      'Python slices support a third "step" argument: s[start:end:step]',
+      'Omitting start and end with step=-1 reverses the whole string: s[::-1]',
+      'Alternative using built-in: "".join(reversed(s))',
+    ],
+    tests:[
+      {desc:'Basic word',       call:'reverse_string("hello")',       exp:'"olleh"'},
+      {desc:'Capital letters',  call:'reverse_string("Python")',       exp:'"nohtyP"'},
+      {desc:'Empty string',     call:'reverse_string("")',            exp:'""'},
+      {desc:'With spaces',      call:'reverse_string("hello world")', exp:'"dlrow olleh"'},
+    ],
+  },
+  {
+    id:2, cat:'strings', title:'Check Palindrome', diff:'easy',
+    desc:'Return True if a string reads the same forwards and backwards, ignoring spaces and case. "A man a plan a canal Panama" → True.',
+    pattern:'String Cleaning + Reverse Compare',
+    keyFns:['c.isalnum()','s.lower()','s[::-1]'],
+    examples:[{i:'s = "racecar"',o:'True'},{i:'s = "A man a plan a canal Panama"',o:'True'},{i:'s = "hello"',o:'False'}],
+    starter:`def is_palindrome(s: str) -> bool:
+    # 1) keep only alphanumeric, lowercase
+    # 2) compare with its reverse
+    pass`,
+    solution:`def is_palindrome(s: str) -> bool:
+    cleaned = ''.join(c.lower() for c in s if c.isalnum())
+    return cleaned == cleaned[::-1]`,
+    hints:[
+      'Use c.isalnum() to keep only letters and digits',
+      'Lowercase with c.lower() to ignore case',
+      'A generator expression inside join() is idiomatic: "".join(c for c in s if ...)',
+    ],
+    tests:[
+      {desc:'Simple palindrome',    call:'is_palindrome("racecar")',                       exp:'True'},
+      {desc:'Sentence palindrome',  call:'is_palindrome("A man a plan a canal Panama")',   exp:'True'},
+      {desc:'Not a palindrome',     call:'is_palindrome("hello")',                         exp:'False'},
+      {desc:'Single char',          call:'is_palindrome("a")',                             exp:'True'},
+      {desc:'Empty',                call:'is_palindrome("")',                              exp:'True'},
+    ],
+  },
+  {
+    id:3, cat:'strings', title:'Valid Anagram', diff:'easy',
+    desc:'Return True if string t is an anagram of s (same characters, same frequencies). Classic use of Counter.',
+    pattern:'Counter  /  sorted()',
+    keyFns:['Counter(s)','sorted(s)','collections.Counter'],
+    examples:[{i:'s="anagram", t="nagaram"',o:'True'},{i:'s="rat", t="car"',o:'False'}],
+    starter:`from collections import Counter
+
+def is_anagram(s: str, t: str) -> bool:
+    pass`,
+    solution:`from collections import Counter
+
+def is_anagram(s: str, t: str) -> bool:
+    return Counter(s) == Counter(t)
+    # O(n log n) alternative: return sorted(s) == sorted(t)`,
+    hints:[
+      'Counter("aab") → Counter({"a":2,"b":1}) — a frequency dict',
+      'Two Counter objects compare equal when they have the same frequencies',
+      'Simpler but slower: sort both strings and compare with ==',
+    ],
+    tests:[
+      {desc:'Anagram',          call:'is_anagram("anagram","nagaram")', exp:'True'},
+      {desc:'Not an anagram',   call:'is_anagram("rat","car")',         exp:'False'},
+      {desc:'Different lengths',call:'is_anagram("ab","abc")',          exp:'False'},
+      {desc:'Empty strings',    call:'is_anagram("","")',               exp:'True'},
+    ],
+  },
+  {
+    id:4, cat:'strings', title:'First Non-Repeating Character', diff:'easy',
+    desc:'Find the index of the first character in s that appears only once. Return -1 if none exists.',
+    pattern:'Counter + Linear Scan',
+    keyFns:['Counter(s)','enumerate(s)'],
+    examples:[{i:'s = "leetcode"',o:'0  # "l"'},{i:'s = "loveleetcode"',o:'2  # "v"'},{i:'s = "aabb"',o:'-1'}],
+    starter:`from collections import Counter
+
+def first_unique_char(s: str) -> int:
+    # Step 1: count all frequencies
+    # Step 2: scan again to find first with count == 1
+    pass`,
+    solution:`from collections import Counter
+
+def first_unique_char(s: str) -> int:
+    count = Counter(s)
+    for i, c in enumerate(s):
+        if count[c] == 1:
+            return i
+    return -1`,
+    hints:[
+      'Counter(s) gives you the frequency of every character in one line',
+      'enumerate(s) yields (index, char) pairs — avoids manual index tracking',
+      'Two-pass: O(n) count pass, then O(n) scan — still O(n) overall',
+    ],
+    tests:[
+      {desc:'First is unique',  call:'first_unique_char("leetcode")',     exp:'0'},
+      {desc:'Middle is unique', call:'first_unique_char("loveleetcode")', exp:'2'},
+      {desc:'No unique',        call:'first_unique_char("aabb")',          exp:'-1'},
+      {desc:'Single char',      call:'first_unique_char("z")',            exp:'0'},
+    ],
+  },
+  {
+    id:5, cat:'strings', title:'String Compression (RLE)', diff:'medium',
+    desc:'Compress a string with run-length encoding: "aabcccdd" → "a2bc3d2". If compressed is not shorter, return the original.',
+    pattern:'Consecutive Group Count',
+    keyFns:['itertools.groupby()','enumerate','str.join()'],
+    examples:[{i:'s = "aabcccdd"',o:'"a2bc3d2"'},{i:'s = "abc"',o:'"abc"'}],
+    starter:`def compress_string(s: str) -> str:
+    if not s:
+        return s
+    # Scan and count consecutive identical characters
+    pass`,
+    solution:`def compress_string(s: str) -> str:
+    if not s:
+        return s
+    result = []
+    count = 1
+    for i in range(1, len(s)):
+        if s[i] == s[i-1]:
+            count += 1
+        else:
+            result.append(s[i-1] + (str(count) if count > 1 else ''))
+            count = 1
+    result.append(s[-1] + (str(count) if count > 1 else ''))
+    compressed = ''.join(result)
+    return compressed if len(compressed) < len(s) else s`,
+    hints:[
+      'Walk the string comparing s[i] with s[i-1]; when they differ, flush the group',
+      'Omit the count when it equals 1 (just the character itself)',
+      'One-liner with itertools: "".join(c+(str(len(list(g))) if len(list(g))>1 else "") for c,g in groupby(s)) — but be careful with consumed iterators',
+    ],
+    tests:[
+      {desc:'Mixed runs',        call:'compress_string("aabcccdd")', exp:'"a2bc3d2"'},
+      {desc:'No compression',    call:'compress_string("abc")',      exp:'"abc"'},
+      {desc:'All same',          call:'compress_string("aaaa")',     exp:'"a4"'},
+      {desc:'Single character',  call:'compress_string("a")',        exp:'"a"'},
+    ],
+  },
+  {
+    id:6, cat:'strings', title:'Valid Parentheses', diff:'easy',
+    desc:'Return True if a string of brackets is valid: every opening bracket has a matching closer in the right order.',
+    pattern:'Stack  (list as stack)',
+    keyFns:['list.append()','list.pop()','dict mapping'],
+    examples:[{i:'s = "()[]{}"',o:'True'},{i:'s = "(]"',o:'False'},{i:'s = "{[]}"',o:'True'}],
+    starter:`def is_valid_parens(s: str) -> bool:
+    # Use a list as a stack
+    # Map each closer to its opener
+    pass`,
+    solution:`def is_valid_parens(s: str) -> bool:
+    stack = []
+    mapping = {')': '(', '}': '{', ']': '['}
+    for ch in s:
+        if ch in mapping:
+            top = stack.pop() if stack else '#'
+            if mapping[ch] != top:
+                return False
+        else:
+            stack.append(ch)
+    return not stack`,
+    hints:[
+      'Python lists work as stacks: append() to push, pop() to remove the top',
+      'Build a dict: {closer: opener} for the three bracket types',
+      'For a closer: pop the top — if it doesn\'t match, return False',
+      'End condition: stack must be empty (all openers were closed)',
+    ],
+    tests:[
+      {desc:'All types',    call:'is_valid_parens("()[]{}")', exp:'True'},
+      {desc:'Mismatched',   call:'is_valid_parens("(]")',     exp:'False'},
+      {desc:'Nested valid', call:'is_valid_parens("{[]}")',   exp:'True'},
+      {desc:'Unclosed',     call:'is_valid_parens("(((")',    exp:'False'},
+      {desc:'Empty',        call:'is_valid_parens("")',       exp:'True'},
+    ],
+  },
+  {
+    id:7, cat:'strings', title:'Reverse Words in a String', diff:'easy',
+    desc:'Reverse the order of words. Trim leading/trailing spaces and collapse multiple spaces between words.',
+    pattern:'split() + [::-1] + join()',
+    keyFns:['s.split()','[::-1]','" ".join()'],
+    examples:[{i:'s = "the sky is blue"',o:'"blue is sky the"'},{i:'s = "  hello world  "',o:'"world hello"'}],
+    starter:`def reverse_words(s: str) -> str:
+    # split() with no args handles all whitespace edge cases
+    pass`,
+    solution:`def reverse_words(s: str) -> str:
+    return ' '.join(s.split()[::-1])`,
+    hints:[
+      's.split() (no args) splits on any whitespace and strips leading/trailing blanks automatically',
+      'Reverse the resulting list with [::-1]',
+      'Rejoin with a single space using " ".join(...)',
+    ],
+    tests:[
+      {desc:'Basic',          call:'reverse_words("the sky is blue")',  exp:'"blue is sky the"'},
+      {desc:'Extra spaces',   call:'reverse_words("  hello world  ")',  exp:'"world hello"'},
+      {desc:'Single word',    call:'reverse_words("hello")',            exp:'"hello"'},
+      {desc:'Inner spaces',   call:'reverse_words("a   b  c")',        exp:'"c b a"'},
+    ],
+  },
+  {
+    id:8, cat:'strings', title:'Longest Common Prefix', diff:'easy',
+    desc:'Find the longest string that is a prefix of all strings in the array. Return "" if there is no common prefix.',
+    pattern:'Min/Max Trick  (only two strings matter)',
+    keyFns:['min(strs)','max(strs)','enumerate'],
+    examples:[{i:'["flower","flow","flight"]',o:'"fl"'},{i:'["dog","racecar","car"]',o:'""'}],
+    starter:`def longest_common_prefix(strs: list) -> str:
+    if not strs:
+        return ""
+    # Key insight: only min and max strings need to be compared
+    pass`,
+    solution:`def longest_common_prefix(strs: list) -> str:
+    if not strs:
+        return ""
+    s1, s2 = min(strs), max(strs)
+    for i, c in enumerate(s1):
+        if c != s2[i]:
+            return s1[:i]
+    return s1`,
+    hints:[
+      'If the min and max strings (lexicographically) share a prefix, all strings do',
+      'Compare character by character until a mismatch — return the slice up to that point',
+      'No need to compare every pair of strings',
+    ],
+    tests:[
+      {desc:'Common prefix', call:'longest_common_prefix(["flower","flow","flight"])', exp:'"fl"'},
+      {desc:'No prefix',     call:'longest_common_prefix(["dog","racecar","car"])',    exp:'""'},
+      {desc:'One string',    call:'longest_common_prefix(["alone"])',                  exp:'"alone"'},
+      {desc:'All same',      call:'longest_common_prefix(["abc","abc","abc"])',        exp:'"abc"'},
+    ],
+  },
+  {
+    id:9, cat:'strings', title:'Count Vowels', diff:'easy',
+    desc:'Count the number of vowels (a e i o u) in a string. Case-insensitive. Great for practising generator expressions with sum().',
+    pattern:'sum() + Generator Expression',
+    keyFns:['sum(...)','c in "aeiou"','s.lower()'],
+    examples:[{i:'s = "Hello World"',o:'3'},{i:'s = "Python"',o:'1'}],
+    starter:`def count_vowels(s: str) -> int:
+    # One line with sum() and a generator expression
+    pass`,
+    solution:`def count_vowels(s: str) -> int:
+    return sum(1 for c in s.lower() if c in 'aeiou')`,
+    hints:[
+      'Convert to lowercase first so you only check against "aeiou"',
+      'sum(1 for c in s if condition) counts elements satisfying condition',
+      'Equivalent with filter: sum(1 for _ in filter(lambda c: c in "aeiou", s.lower()))',
+    ],
+    tests:[
+      {desc:'Mixed case',  call:'count_vowels("Hello World")', exp:'3'},
+      {desc:'Few vowels',  call:'count_vowels("Python")',       exp:'1'},
+      {desc:'No vowels',   call:'count_vowels("gym")',          exp:'0'},
+      {desc:'All vowels',  call:'count_vowels("aeiou")',        exp:'5'},
+    ],
+  },
+  {
+    id:10, cat:'strings', title:'Caesar Cipher', diff:'easy',
+    desc:'Shift each letter k positions forward in the alphabet (wrapping around). Non-letters are unchanged.',
+    pattern:'ord() / chr() Arithmetic',
+    keyFns:['ord()','chr()','% 26','c.isalpha()','c.islower()'],
+    examples:[{i:'caesar_cipher("hello", 3)',o:'"khoor"'},{i:'caesar_cipher("xyz", 3)',o:'"abc"'}],
+    starter:`def caesar_cipher(s: str, k: int) -> str:
+    result = []
+    for c in s:
+        if c.isalpha():
+            base = ord('a') if c.islower() else ord('A')
+            # shift by k, wrap with % 26, convert back to char
+            pass
+        else:
+            result.append(c)
+    return ''.join(result)`,
+    solution:`def caesar_cipher(s: str, k: int) -> str:
+    result = []
+    for c in s:
+        if c.isalpha():
+            base = ord('a') if c.islower() else ord('A')
+            result.append(chr((ord(c) - base + k) % 26 + base))
+        else:
+            result.append(c)
+    return ''.join(result)`,
+    hints:[
+      'ord("a")=97, ord("A")=65. Subtract the base to get a 0-25 offset.',
+      '(offset + k) % 26 handles wraparound (z + 3 = c)',
+      'chr(result + base) converts back to a character',
+      'Check c.islower() to use the correct base (lowercase vs uppercase)',
+    ],
+    tests:[
+      {desc:'Basic shift',   call:'caesar_cipher("hello", 3)',       exp:'"khoor"'},
+      {desc:'Wrap-around',   call:'caesar_cipher("xyz", 3)',         exp:'"abc"'},
+      {desc:'Uppercase',     call:'caesar_cipher("ABC", 1)',         exp:'"BCD"'},
+      {desc:'With spaces',   call:'caesar_cipher("hello world", 13)',exp:'"uryyb jbeyq"'},
+    ],
+  },
+
+  // ── LISTS ────────────────────────────────────────────────────────────────
+  {
+    id:11, cat:'lists', title:'Two Sum', diff:'easy',
+    desc:'Return the indices of two numbers that add up to target. Exactly one solution guaranteed. O(n) solution uses a hash map.',
+    pattern:'Hash Map  (complement lookup)',
+    keyFns:['dict','enumerate()','target - num'],
+    examples:[{i:'nums=[2,7,11,15], target=9',o:'[0,1]'},{i:'nums=[3,2,4], target=6',o:'[1,2]'}],
+    starter:`def two_sum(nums: list, target: int) -> list:
+    seen = {}  # value → index
+    for i, num in enumerate(nums):
+        complement = target - num
+        # check if complement was seen earlier
+        pass
+    return []`,
+    solution:`def two_sum(nums: list, target: int) -> list:
+    seen = {}
+    for i, num in enumerate(nums):
+        complement = target - num
+        if complement in seen:
+            return [seen[complement], i]
+        seen[num] = i
+    return []`,
+    hints:[
+      'For each number, you need target - number (its complement)',
+      'Store {value: index} in a dict as you go',
+      'Before storing, check if complement is already in the dict',
+      'This is O(n) vs O(n²) for the nested-loop approach',
+    ],
+    tests:[
+      {desc:'Adjacent',     call:'two_sum([2,7,11,15], 9)', exp:'[0,1]'},
+      {desc:'Non-adjacent', call:'two_sum([3,2,4], 6)',     exp:'[1,2]'},
+      {desc:'Same element', call:'two_sum([3,3], 6)',        exp:'[0,1]'},
+    ],
+  },
+  {
+    id:12, cat:'lists', title:'Find Duplicates', diff:'easy',
+    desc:'Return a list of all elements that appear more than once in the input array.',
+    pattern:'Set for O(1) Lookup',
+    keyFns:['set()','set.add()','Counter'],
+    examples:[{i:'[4,3,2,7,8,2,3,1]',o:'[2,3]'},{i:'[1,1,2]',o:'[1]'}],
+    starter:`def find_duplicates(nums: list) -> list:
+    seen = set()
+    duplicates = set()
+    # add to seen; if already in seen, add to duplicates
+    pass`,
+    solution:`def find_duplicates(nums: list) -> list:
+    seen, dups = set(), set()
+    for n in nums:
+        if n in seen:
+            dups.add(n)
+        seen.add(n)
+    return list(dups)`,
+    hints:[
+      'Use two sets: "seen" for all visited numbers, "dups" for repeats',
+      'On each number: if already in seen → add to dups, else add to seen',
+      'Alternative one-liner: [k for k,v in Counter(nums).items() if v > 1]',
+    ],
+    tests:[
+      {desc:'Two duplicates', call:'sorted(find_duplicates([4,3,2,7,8,2,3,1]))', exp:'[2,3]'},
+      {desc:'One duplicate',  call:'find_duplicates([1,1,2])',                     exp:'[1]'},
+      {desc:'No duplicates',  call:'find_duplicates([1,2,3])',                     exp:'[]'},
+    ],
+  },
+  {
+    id:13, cat:'lists', title:'Maximum Subarray (Kadane\'s)', diff:'medium',
+    desc:'Find the contiguous subarray with the largest sum. Kadane\'s algorithm runs in O(n) with O(1) space.',
+    pattern:'Dynamic Programming  (local vs global max)',
+    keyFns:['max(a, b)','running sum'],
+    examples:[{i:'[-2,1,-3,4,-1,2,1,-5,4]',o:'6  # subarray [4,-1,2,1]'},{i:'[-3,-1,-2]',o:'-1'}],
+    starter:`def max_subarray(nums: list) -> int:
+    current_sum = max_sum = nums[0]
+    for num in nums[1:]:
+        # Either extend current subarray or start fresh
+        pass
+    return max_sum`,
+    solution:`def max_subarray(nums: list) -> int:
+    current_sum = max_sum = nums[0]
+    for num in nums[1:]:
+        current_sum = max(num, current_sum + num)
+        max_sum = max(max_sum, current_sum)
+    return max_sum`,
+    hints:[
+      'At each position decide: extend the current subarray or start a new one?',
+      'current_sum = max(num, current_sum + num)',
+      'If current_sum goes negative, starting fresh (just num) is always better',
+      'Track the global best separately with max_sum',
+    ],
+    tests:[
+      {desc:'Classic case',  call:'max_subarray([-2,1,-3,4,-1,2,1,-5,4])', exp:'6'},
+      {desc:'All negative',  call:'max_subarray([-3,-1,-2])',               exp:'-1'},
+      {desc:'All positive',  call:'max_subarray([1,2,3,4])',                exp:'10'},
+      {desc:'Single',        call:'max_subarray([5])',                      exp:'5'},
+    ],
+  },
+  {
+    id:14, cat:'lists', title:'Find Missing Number', diff:'easy',
+    desc:'Array contains n distinct numbers from [0, n]. One number is missing. Find it in O(n) time, O(1) space.',
+    pattern:'Gauss Sum Formula',
+    keyFns:['n*(n+1)//2','sum(nums)'],
+    examples:[{i:'[3,0,1]',o:'2'},{i:'[9,6,4,2,3,5,7,0,1]',o:'8'}],
+    starter:`def missing_number(nums: list) -> int:
+    # Expected sum of 0..n minus the actual sum
+    pass`,
+    solution:`def missing_number(nums: list) -> int:
+    n = len(nums)
+    return n * (n + 1) // 2 - sum(nums)`,
+    hints:[
+      'Sum of 0 to n is n*(n+1)//2  (Gauss formula)',
+      'Subtract the actual array sum; the difference is the missing number',
+      'XOR approach also works: XOR all indices 0..n with all elements',
+    ],
+    tests:[
+      {desc:'Missing middle', call:'missing_number([3,0,1])',             exp:'2'},
+      {desc:'Missing last',   call:'missing_number([0,1])',               exp:'2'},
+      {desc:'Large array',    call:'missing_number([9,6,4,2,3,5,7,0,1])',exp:'8'},
+      {desc:'Single element', call:'missing_number([0])',                 exp:'1'},
+    ],
+  },
+  {
+    id:15, cat:'lists', title:'Move Zeros to End', diff:'easy',
+    desc:'Move all zeros in the array to the end while maintaining the relative order of non-zero elements. In-place, O(n).',
+    pattern:'Two Pointers  (write pointer)',
+    keyFns:['write pointer','in-place swap'],
+    examples:[{i:'[0,1,0,3,12]',o:'[1,3,12,0,0]'},{i:'[0,0,1]',o:'[1,0,0]'}],
+    starter:`def move_zeros(nums: list) -> list:
+    write = 0
+    # Pass 1: write non-zeros to the front
+    # Pass 2: fill the rest with zeros
+    pass`,
+    solution:`def move_zeros(nums: list) -> list:
+    write = 0
+    for n in nums:
+        if n != 0:
+            nums[write] = n
+            write += 1
+    while write < len(nums):
+        nums[write] = 0
+        write += 1
+    return nums`,
+    hints:[
+      'write pointer only advances when placing a non-zero element',
+      'After the first pass, all positions from write onward need to be zero',
+      'This maintains relative order because we scan left to right',
+    ],
+    tests:[
+      {desc:'Mixed zeros',  call:'move_zeros([0,1,0,3,12])', exp:'[1,3,12,0,0]'},
+      {desc:'Leading zeros',call:'move_zeros([0,0,1])',       exp:'[1,0,0]'},
+      {desc:'No zeros',     call:'move_zeros([1,2,3])',        exp:'[1,2,3]'},
+      {desc:'All zeros',    call:'move_zeros([0,0,0])',        exp:'[0,0,0]'},
+    ],
+  },
+  {
+    id:16, cat:'lists', title:'Rotate Array', diff:'easy',
+    desc:'Rotate an array to the right by k steps in-place. Handle k larger than the array length.',
+    pattern:'Slicing  +  Modular Arithmetic',
+    keyFns:['k % n','nums[-k:]','nums[:] = ...'],
+    examples:[{i:'nums=[1,2,3,4,5,6,7], k=3',o:'[5,6,7,1,2,3,4]'},{i:'nums=[1,2,3], k=4',o:'[3,1,2]'}],
+    starter:`def rotate_array(nums: list, k: int) -> list:
+    n = len(nums)
+    k = k % n
+    # Rotated = last k elements + first n-k elements
+    pass`,
+    solution:`def rotate_array(nums: list, k: int) -> list:
+    n = len(nums)
+    k = k % n
+    nums[:] = nums[-k:] + nums[:-k]
+    return nums`,
+    hints:[
+      'k % n handles cases where k is larger than the array length',
+      'The rotated result is: nums[-k:] + nums[:-k]',
+      'Use nums[:] = ... (not nums = ...) to modify the list in-place',
+    ],
+    tests:[
+      {desc:'Standard',  call:'rotate_array([1,2,3,4,5,6,7],3)', exp:'[5,6,7,1,2,3,4]'},
+      {desc:'k > n',     call:'rotate_array([1,2,3],4)',          exp:'[3,1,2]'},
+      {desc:'k = n',     call:'rotate_array([1,2,3],3)',          exp:'[1,2,3]'},
+      {desc:'Two elems', call:'rotate_array([1,2],1)',            exp:'[2,1]'},
+    ],
+  },
+  {
+    id:17, cat:'lists', title:'Flatten Nested List', diff:'medium',
+    desc:'Recursively flatten a list of arbitrary nesting depth into a single flat list.',
+    pattern:'Recursion  +  isinstance()',
+    keyFns:['isinstance(x, list)','result.extend()','recursion'],
+    examples:[{i:'[1,[2,[3,4],5],6]',o:'[1,2,3,4,5,6]'},{i:'[[1,2],[3,[4,5]]]',o:'[1,2,3,4,5]'}],
+    starter:`def flatten(lst: list) -> list:
+    result = []
+    for item in lst:
+        # If item is a list, recurse; else append
+        pass
+    return result`,
+    solution:`def flatten(lst: list) -> list:
+    result = []
+    for item in lst:
+        if isinstance(item, list):
+            result.extend(flatten(item))
+        else:
+            result.append(item)
+    return result`,
+    hints:[
+      'isinstance(item, list) checks if the element is itself a list',
+      'For a nested list, call flatten() recursively and extend result',
+      'extend() adds all elements of an iterable; append() adds the iterable itself',
+    ],
+    tests:[
+      {desc:'Deep nesting', call:'flatten([1,[2,[3,4],5],6])',   exp:'[1,2,3,4,5,6]'},
+      {desc:'Two levels',   call:'flatten([[1,2],[3,[4,5]]])',   exp:'[1,2,3,4,5]'},
+      {desc:'Already flat', call:'flatten([1,2,3])',             exp:'[1,2,3]'},
+      {desc:'Empty',        call:'flatten([])',                  exp:'[]'},
+    ],
+  },
+  {
+    id:18, cat:'lists', title:'Product of Array Except Self', diff:'medium',
+    desc:'Return output[i] = product of all elements except nums[i]. No division. O(n) time, O(1) extra space.',
+    pattern:'Prefix × Suffix Products',
+    keyFns:['prefix pass','suffix pass','two O(n) passes'],
+    examples:[{i:'[1,2,3,4]',o:'[24,12,8,6]'},{i:'[-1,1,0,-3,3]',o:'[0,0,9,0,0]'}],
+    starter:`def product_except_self(nums: list) -> list:
+    n = len(nums)
+    result = [1] * n
+    # Pass 1 (left to right): build prefix products
+    # Pass 2 (right to left): multiply by suffix products
+    pass`,
+    solution:`def product_except_self(nums: list) -> list:
+    n = len(nums)
+    result = [1] * n
+    prefix = 1
+    for i in range(n):
+        result[i] = prefix
+        prefix *= nums[i]
+    suffix = 1
+    for i in range(n - 1, -1, -1):
+        result[i] *= suffix
+        suffix *= nums[i]
+    return result`,
+    hints:[
+      'result[i] = (product of everything to the left) × (product of everything to the right)',
+      'Left pass: result[i] = product of nums[0..i-1]',
+      'Right pass: multiply result[i] by product of nums[i+1..n-1]',
+      'Running prefix/suffix variables eliminate the need for extra arrays',
+    ],
+    tests:[
+      {desc:'Basic',     call:'product_except_self([1,2,3,4])',       exp:'[24,12,8,6]'},
+      {desc:'With zero', call:'product_except_self([-1,1,0,-3,3])',   exp:'[0,0,9,0,0]'},
+      {desc:'Two elems', call:'product_except_self([1,2])',            exp:'[2,1]'},
+    ],
+  },
+  {
+    id:19, cat:'lists', title:'Merge Two Sorted Arrays', diff:'easy',
+    desc:'Merge two sorted arrays into one sorted array using the two-pointer technique. O(n+m) time.',
+    pattern:'Two Pointers',
+    keyFns:['two pointers','list.extend()','list.append()'],
+    examples:[{i:'a=[1,3,5], b=[2,4,6]',o:'[1,2,3,4,5,6]'},{i:'a=[1,2], b=[3,4]',o:'[1,2,3,4]'}],
+    starter:`def merge_sorted(a: list, b: list) -> list:
+    result = []
+    i = j = 0
+    # Compare a[i] and b[j]; take the smaller, advance that pointer
+    pass`,
+    solution:`def merge_sorted(a: list, b: list) -> list:
+    result = []
+    i = j = 0
+    while i < len(a) and j < len(b):
+        if a[i] <= b[j]:
+            result.append(a[i]); i += 1
+        else:
+            result.append(b[j]); j += 1
+    result.extend(a[i:])
+    result.extend(b[j:])
+    return result`,
+    hints:[
+      'Two pointers i, j into each array — advance whichever contributes the smaller element',
+      'After one array is exhausted, extend with the remaining slice of the other',
+      'sorted(a+b) works but is O((n+m)log(n+m)); two pointers is O(n+m)',
+    ],
+    tests:[
+      {desc:'Interleaved',  call:'merge_sorted([1,3,5],[2,4,6])', exp:'[1,2,3,4,5,6]'},
+      {desc:'One empty',    call:'merge_sorted([1,2,3],[])',       exp:'[1,2,3]'},
+      {desc:'Both empty',   call:'merge_sorted([],[])',            exp:'[]'},
+      {desc:'Non-overlap',  call:'merge_sorted([1,2],[3,4])',     exp:'[1,2,3,4]'},
+    ],
+  },
+  {
+    id:20, cat:'lists', title:'Sliding Window Maximum', diff:'hard',
+    desc:'Given array nums and window size k, return the maximum of each sliding window. O(n) solution uses a monotonic deque.',
+    pattern:'Monotonic Deque',
+    keyFns:['collections.deque','deque.popleft()','deque.pop()','deque.append()'],
+    examples:[{i:'nums=[1,3,-1,-3,5,3,6,7], k=3',o:'[3,3,5,5,6,7]'}],
+    starter:`from collections import deque
+
+def sliding_window_max(nums: list, k: int) -> list:
+    result = []
+    dq = deque()  # stores indices; front always holds index of window max
+    for i, num in enumerate(nums):
+        # Remove indices outside current window
+        # Remove smaller elements from back (they can never be the max)
+        # Append current index; record result when window is full
+        pass
+    return result`,
+    solution:`from collections import deque
+
+def sliding_window_max(nums: list, k: int) -> list:
+    result = []
+    dq = deque()
+    for i, num in enumerate(nums):
+        while dq and dq[0] < i - k + 1:
+            dq.popleft()
+        while dq and nums[dq[-1]] < num:
+            dq.pop()
+        dq.append(i)
+        if i >= k - 1:
+            result.append(nums[dq[0]])
+    return result`,
+    hints:[
+      'The deque stores indices in decreasing order of their values',
+      'dq[0] is always the index of the maximum in the current window',
+      'Pop from the front when dq[0] slides out of the window (< i - k + 1)',
+      'Pop from the back when the current num is larger (old values can never be max again)',
+    ],
+    tests:[
+      {desc:'Standard',  call:'sliding_window_max([1,3,-1,-3,5,3,6,7],3)', exp:'[3,3,5,5,6,7]'},
+      {desc:'k=1',       call:'sliding_window_max([1,3,2],1)',              exp:'[1,3,2]'},
+      {desc:'k=n',       call:'sliding_window_max([1,3,2],3)',              exp:'[3]'},
+    ],
+  },
+
+  // ── DICTS ────────────────────────────────────────────────────────────────
+  {
+    id:21, cat:'dicts', title:'Word Frequency Counter', diff:'easy',
+    desc:'Count the frequency of each word in a string. Return a dict of {word: count}. Case-insensitive.',
+    pattern:'Counter',
+    keyFns:['Counter()','str.split()','str.lower()','defaultdict(int)'],
+    examples:[{i:'"the cat sat on the mat"',o:'{"the":2,"cat":1,...}'}],
+    starter:`from collections import Counter
+
+def word_frequency(text: str) -> dict:
+    pass`,
+    solution:`from collections import Counter
+
+def word_frequency(text: str) -> dict:
+    return dict(Counter(text.lower().split()))`,
+    hints:[
+      'text.lower().split() splits on whitespace and lowercases in two chained calls',
+      'Counter(iterable) counts every element — perfect for a list of words',
+      'Wrap with dict() to return a plain dict instead of a Counter object',
+    ],
+    tests:[
+      {desc:'Repeated word',call:'word_frequency("the cat sat on the mat")["the"]', exp:'2'},
+      {desc:'Unique word',  call:'word_frequency("the cat sat on the mat")["cat"]', exp:'1'},
+      {desc:'Unique keys',  call:'len(word_frequency("a b c a b"))',                exp:'3'},
+    ],
+  },
+  {
+    id:22, cat:'dicts', title:'Group Anagrams', diff:'medium',
+    desc:'Group strings that are anagrams of each other. Return a list of groups.',
+    pattern:'defaultdict  with sorted-string key',
+    keyFns:['defaultdict(list)','tuple(sorted(s))','dict.values()'],
+    examples:[{i:'["eat","tea","tan","ate","nat","bat"]',o:'[["eat","tea","ate"],["tan","nat"],["bat"]]'}],
+    starter:`from collections import defaultdict
+
+def group_anagrams(strs: list) -> list:
+    groups = defaultdict(list)
+    for s in strs:
+        # Use sorted characters as the key
+        pass
+    return list(groups.values())`,
+    solution:`from collections import defaultdict
+
+def group_anagrams(strs: list) -> list:
+    groups = defaultdict(list)
+    for s in strs:
+        key = tuple(sorted(s))
+        groups[key].append(s)
+    return list(groups.values())`,
+    hints:[
+      'Anagrams have identical sorted characters: sorted("eat") == sorted("tea")',
+      'Convert to tuple so it\'s hashable and usable as a dict key',
+      'defaultdict(list) auto-creates an empty list on first access',
+    ],
+    tests:[
+      {desc:'Count groups',    call:'len(group_anagrams(["eat","tea","tan","ate","nat","bat"]))', exp:'3'},
+      {desc:'All anagrams',    call:'len(group_anagrams(["abc","bca","cab"]))',                    exp:'1'},
+      {desc:'Solo word',       call:'len(group_anagrams(["bat"])[0])',                            exp:'1'},
+    ],
+  },
+  {
+    id:23, cat:'dicts', title:'Invert a Dictionary', diff:'easy',
+    desc:'Swap keys and values in a dictionary. Assume all values are unique.',
+    pattern:'Dict Comprehension',
+    keyFns:['{v:k for k,v in d.items()}','dict.items()'],
+    examples:[{i:'{"a":1,"b":2,"c":3}',o:'{1:"a",2:"b",3:"c"}'}],
+    starter:`def invert_dict(d: dict) -> dict:
+    # Dict comprehension swapping key and value
+    pass`,
+    solution:`def invert_dict(d: dict) -> dict:
+    return {v: k for k, v in d.items()}`,
+    hints:[
+      'd.items() yields (key, value) pairs',
+      'Dict comprehension: {new_key: new_val for ...}',
+      'Swap them: {v: k for k, v in d.items()}',
+    ],
+    tests:[
+      {desc:'String keys',  call:'invert_dict({"a":1,"b":2})',   exp:'{1:"a",2:"b"}'},
+      {desc:'Int keys',     call:'invert_dict({1:"x",2:"y"})',   exp:'{"x":1,"y":2}'},
+      {desc:'Empty dict',   call:'invert_dict({})',              exp:'{}'},
+    ],
+  },
+  {
+    id:24, cat:'dicts', title:'Top K Frequent Elements', diff:'medium',
+    desc:'Return the k most frequent elements from an array. Counter.most_common() is the idiomatic one-liner.',
+    pattern:'Counter.most_common(k)',
+    keyFns:['Counter.most_common(k)','heapq.nlargest()'],
+    examples:[{i:'nums=[1,1,1,2,2,3], k=2',o:'[1,2]'}],
+    starter:`from collections import Counter
+
+def top_k_frequent(nums: list, k: int) -> list:
+    # most_common(k) returns [(val, count), ...] sorted by count
+    pass`,
+    solution:`from collections import Counter
+
+def top_k_frequent(nums: list, k: int) -> list:
+    return [val for val, _ in Counter(nums).most_common(k)]`,
+    hints:[
+      'Counter(nums) counts occurrences of each element',
+      'Counter.most_common(k) returns k (element, count) pairs sorted by frequency',
+      'Extract just the elements with a list comprehension',
+    ],
+    tests:[
+      {desc:'Top 2',          call:'top_k_frequent([1,1,1,2,2,3],2)',   exp:'[1,2]'},
+      {desc:'Single most',    call:'top_k_frequent([1],1)',              exp:'[1]'},
+      {desc:'Correct count',  call:'len(top_k_frequent([1,2,3,1,2,3],2))', exp:'2'},
+    ],
+  },
+  {
+    id:25, cat:'dicts', title:'Subarray Sum Equals K', diff:'medium',
+    desc:'Count contiguous subarrays whose elements sum to k. O(n) using prefix sums + hash map.',
+    pattern:'Prefix Sum  +  Hash Map',
+    keyFns:['defaultdict(int)','running sum','prefix_counts[0]=1'],
+    examples:[{i:'nums=[1,1,1], k=2',o:'2'},{i:'nums=[1,2,3], k=3',o:'2'}],
+    starter:`from collections import defaultdict
+
+def subarray_sum(nums: list, k: int) -> int:
+    count = 0
+    running = 0
+    prefix_counts = defaultdict(int)
+    prefix_counts[0] = 1  # empty subarray has sum 0
+    for num in nums:
+        running += num
+        # if (running - k) seen before, those subarrays sum to k
+        pass
+    return count`,
+    solution:`from collections import defaultdict
+
+def subarray_sum(nums: list, k: int) -> int:
+    count = 0
+    running = 0
+    prefix_counts = defaultdict(int)
+    prefix_counts[0] = 1
+    for num in nums:
+        running += num
+        count += prefix_counts[running - k]
+        prefix_counts[running] += 1
+    return count`,
+    hints:[
+      'Key insight: prefix[j] - prefix[i] == k means subarray [i+1..j] sums to k',
+      'Track how many times each prefix sum has occurred',
+      'For each position, add prefix_counts[running - k] to the answer',
+      'Initialise prefix_counts[0] = 1 to handle subarrays starting at index 0',
+    ],
+    tests:[
+      {desc:'Two subarrays',  call:'subarray_sum([1,1,1],2)',   exp:'2'},
+      {desc:'Multiple',       call:'subarray_sum([1,2,3],3)',   exp:'2'},
+      {desc:'Negatives',      call:'subarray_sum([1,-1,1],0)',  exp:'2'},
+    ],
+  },
+  {
+    id:26, cat:'dicts', title:'Zip Two Lists into a Dict', diff:'easy',
+    desc:'Given a list of keys and a list of values, create a dictionary pairing them up.',
+    pattern:'dict(zip())',
+    keyFns:['zip(keys, values)','dict()','dict comprehension'],
+    examples:[{i:'keys=["a","b","c"], values=[1,2,3]',o:'{"a":1,"b":2,"c":3}'}],
+    starter:`def lists_to_dict(keys: list, values: list) -> dict:
+    # zip() pairs elements; dict() converts to a mapping
+    pass`,
+    solution:`def lists_to_dict(keys: list, values: list) -> dict:
+    return dict(zip(keys, values))`,
+    hints:[
+      'zip(a, b) lazily yields (a[0],b[0]), (a[1],b[1]), …',
+      'dict() converts an iterable of (key, value) pairs directly',
+      'dict(zip(keys, values)) is the canonical one-liner',
+    ],
+    tests:[
+      {desc:'String keys', call:'lists_to_dict(["a","b","c"],[1,2,3])',  exp:'{"a":1,"b":2,"c":3}'},
+      {desc:'Int keys',    call:'lists_to_dict([1,2,3],["x","y","z"])', exp:'{1:"x",2:"y",3:"z"}'},
+      {desc:'Empty',       call:'lists_to_dict([],[])',                  exp:'{}'},
+    ],
+  },
+  {
+    id:27, cat:'dicts', title:'Merge Two Dictionaries', diff:'easy',
+    desc:'Merge two dicts into one. When a key exists in both, the second dict\'s value wins.',
+    pattern:'** Unpacking  /  | operator (3.9+)',
+    keyFns:['{**d1,**d2}','d1 | d2','d1.update(d2)'],
+    examples:[{i:'d1={"a":1,"b":2}, d2={"b":3,"c":4}',o:'{"a":1,"b":3,"c":4}'}],
+    starter:`def merge_dicts(d1: dict, d2: dict) -> dict:
+    # ** unpacking merges both dicts; later keys win
+    pass`,
+    solution:`def merge_dicts(d1: dict, d2: dict) -> dict:
+    return {**d1, **d2}
+    # Python 3.9+: return d1 | d2`,
+    hints:[
+      '{**d1, **d2} unpacks both into a new dict literal; d2 keys overwrite d1 keys',
+      'Python 3.9 added the | merge operator: d1 | d2',
+      'Mutable in-place: d1.update(d2) — but update() returns None, not the dict',
+    ],
+    tests:[
+      {desc:'Key overlap',  call:'merge_dicts({"a":1,"b":2},{"b":3,"c":4})', exp:'{"a":1,"b":3,"c":4}'},
+      {desc:'No overlap',   call:'merge_dicts({"a":1},{"b":2})',             exp:'{"a":1,"b":2}'},
+      {desc:'Empty first',  call:'merge_dicts({},{"a":1})',                  exp:'{"a":1}'},
+    ],
+  },
+  {
+    id:28, cat:'dicts', title:'Longest Consecutive Sequence', diff:'medium',
+    desc:'Find the length of the longest sequence of consecutive integers in an unsorted array. O(n) using a set.',
+    pattern:'Set for O(1) Lookup  +  Sequence Start Detection',
+    keyFns:['set(nums)','n-1 not in num_set','while loop'],
+    examples:[{i:'[100,4,200,1,3,2]',o:'4  # [1,2,3,4]'},{i:'[0,3,7,2,5,8,4,6,0,1]',o:'9'}],
+    starter:`def longest_consecutive(nums: list) -> int:
+    num_set = set(nums)
+    longest = 0
+    for n in num_set:
+        # Only start counting if n is the beginning of a sequence
+        if n - 1 not in num_set:
+            pass
+    return longest`,
+    solution:`def longest_consecutive(nums: list) -> int:
+    num_set = set(nums)
+    longest = 0
+    for n in num_set:
+        if n - 1 not in num_set:
+            length = 1
+            while n + length in num_set:
+                length += 1
+            longest = max(longest, length)
+    return longest`,
+    hints:[
+      'Convert to a set for O(1) membership checks',
+      'A number starts a sequence only if (n-1) is NOT in the set',
+      'From each start, count how far the sequence extends with a while loop',
+      'Total work is still O(n) because each element is visited at most twice',
+    ],
+    tests:[
+      {desc:'Standard',  call:'longest_consecutive([100,4,200,1,3,2])',       exp:'4'},
+      {desc:'Long seq',  call:'longest_consecutive([0,3,7,2,5,8,4,6,0,1])', exp:'9'},
+      {desc:'Empty',     call:'longest_consecutive([])',                      exp:'0'},
+      {desc:'Single',    call:'longest_consecutive([5])',                     exp:'1'},
+    ],
+  },
+  {
+    id:29, cat:'dicts', title:'Find Common Keys', diff:'easy',
+    desc:'Return a dict of keys present in both dictionaries, with values taken from the second dict.',
+    pattern:'Set Operations on dict.keys()',
+    keyFns:['d1.keys() & d2.keys()','dict comprehension'],
+    examples:[{i:'d1={"a":1,"b":2,"c":3}, d2={"b":20,"c":30,"d":40}',o:'{"b":20,"c":30}'}],
+    starter:`def common_keys(d1: dict, d2: dict) -> dict:
+    # dict.keys() supports & (intersection) like a set
+    pass`,
+    solution:`def common_keys(d1: dict, d2: dict) -> dict:
+    return {k: d2[k] for k in d1.keys() & d2.keys()}`,
+    hints:[
+      'd1.keys() returns a dict_keys view that supports set operations',
+      'd1.keys() & d2.keys() gives the intersection — keys present in both',
+      'Build the result dict with a comprehension, using d2 for values',
+    ],
+    tests:[
+      {desc:'Some common', call:'common_keys({"a":1,"b":2,"c":3},{"b":20,"c":30,"d":40})', exp:'{"b":20,"c":30}'},
+      {desc:'None common', call:'common_keys({"a":1},{"b":2})',                             exp:'{}'},
+      {desc:'All common',  call:'common_keys({"a":1,"b":2},{"a":10,"b":20})',               exp:'{"a":10,"b":20}'},
+    ],
+  },
+  {
+    id:30, cat:'dicts', title:'4-Sum Count', diff:'medium',
+    desc:'Count tuples (i,j,k,l) such that A[i]+B[j]+C[k]+D[l]==0. Reduce O(n⁴) to O(n²) by splitting into two halves.',
+    pattern:'Hash Map  (meet in the middle)',
+    keyFns:['defaultdict(int)','pairwise sums','complement lookup'],
+    examples:[{i:'A=[1,2],B=[-2,-1],C=[-1,2],D=[0,2]',o:'2'}],
+    starter:`from collections import defaultdict
+
+def four_sum_count(A: list, B: list, C: list, D: list) -> int:
+    ab = defaultdict(int)
+    # Step 1: count all A+B sums
+    # Step 2: for each C+D, look up -(C+D) in ab
+    pass`,
+    solution:`from collections import defaultdict
+
+def four_sum_count(A: list, B: list, C: list, D: list) -> int:
+    ab = defaultdict(int)
+    for a in A:
+        for b in B:
+            ab[a + b] += 1
+    count = 0
+    for c in C:
+        for d in D:
+            count += ab[-(c + d)]
+    return count`,
+    hints:[
+      'Naive O(n⁴) is too slow — split into two O(n²) passes',
+      'First pass: record every A[i]+B[j] sum in a frequency map',
+      'Second pass: for each C[k]+D[l], check if its negation exists in the map',
+      'This reduces the problem from 4 nested loops to 2+2',
+    ],
+    tests:[
+      {desc:'Example',    call:'four_sum_count([1,2],[-2,-1],[-1,2],[0,2])', exp:'2'},
+      {desc:'All zeros',  call:'four_sum_count([0],[0],[0],[0])',             exp:'1'},
+    ],
+  },
+];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────────────────────────────────────
+let current = null;
+let category = 'all';
+let query = '';
+let pyodide = null;
+let editor = null;
+let solved = new Set(JSON.parse(localStorage.getItem('py_solved') || '[]'));
+
+// ─────────────────────────────────────────────────────────────────────────────
+// PYODIDE
+// ─────────────────────────────────────────────────────────────────────────────
+async function initPyodide() {
+  try {
+    pyodide = await loadPyodide({ indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.25.1/full/' });
+    const el = document.getElementById('py-status');
+    el.className = 'py-status ready';
+    el.textContent = '✓ Python Ready';
+    document.getElementById('run-btn').disabled = false;
+  } catch (e) {
+    const el = document.getElementById('py-status');
+    el.className = 'py-status error';
+    el.textContent = '✗ Failed to load';
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ACE EDITOR
+// ─────────────────────────────────────────────────────────────────────────────
+function initEditor() {
+  editor = ace.edit('editor');
+  editor.setTheme('ace/theme/tomorrow_night');
+  editor.session.setMode('ace/mode/python');
+  editor.setOptions({
+    fontSize: '14px',
+    fontFamily: "'Fira Code','Cascadia Code','Consolas',monospace",
+    showPrintMargin: false,
+    tabSize: 4,
+    useSoftTabs: true,
+    enableBasicAutocompletion: true,
+  });
+  editor.renderer.setScrollMargin(8, 8);
+  editor.commands.addCommand({
+    name: 'run',
+    bindKey: { win: 'Ctrl-Enter', mac: 'Ctrl-Enter' },
+    exec: runCode,
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// RENDER PROBLEM LIST
+// ─────────────────────────────────────────────────────────────────────────────
+function renderList() {
+  const list = document.getElementById('problem-list');
+  const visible = PROBLEMS.filter(p => {
+    const matchCat = category === 'all' || p.cat === category;
+    const matchQ = !query || p.title.toLowerCase().includes(query) || p.pattern.toLowerCase().includes(query);
+    return matchCat && matchQ;
+  });
+  list.innerHTML = visible.map(p => `
+    <div class="prob-item ${solved.has(p.id)?'solved':''} ${current?.id===p.id?'active':''}"
+         onclick="selectProblem(${p.id})">
+      <div class="check-circle">${solved.has(p.id)?'✓':''}</div>
+      <div class="prob-info">
+        <div class="prob-title">${p.id}. ${p.title}</div>
+        <div class="prob-pat">${p.pattern}</div>
+      </div>
+      <span class="diff-badge diff-${p.diff}">${p.diff}</span>
+    </div>`).join('');
+  updateProgress();
+}
+
+function updateProgress() {
+  const total = PROBLEMS.length;
+  const done = solved.size;
+  document.getElementById('prog-label').textContent = `${done} / ${total} solved`;
+  document.getElementById('prog-fill').style.width = `${(done / total) * 100}%`;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SELECT PROBLEM
+// ─────────────────────────────────────────────────────────────────────────────
+function selectProblem(id) {
+  current = PROBLEMS.find(p => p.id === id);
+  if (!current) return;
+
+  document.getElementById('welcome').style.display = 'none';
+  const pv = document.getElementById('problem-view');
+  pv.style.display = 'flex';
+  pv.style.flexDirection = 'column';
+
+  document.getElementById('prob-panel').innerHTML = `
+    <div class="prob-panel-head">
+      <h2>${current.id}. ${current.title}</h2>
+      <span class="diff-badge diff-${current.diff}">${current.diff}</span>
+    </div>
+    <p>${current.desc}</p>
+    <div class="pattern-pill">⚡ ${current.pattern}</div>
+    <div class="examples-head">Examples</div>
+    ${current.examples.map(ex=>`<div class="example-box"><b>Input:</b> ${ex.i}<br><b>Output:</b> ${ex.o}</div>`).join('')}
+    <div class="key-fns">
+      <span style="font-size:11px;color:#8b949e;margin-right:4px">Key functions:</span>
+      ${current.keyFns.map(f=>`<code class="key-fn">${esc(f)}</code>`).join('')}
+    </div>`;
+
+  editor && editor.setValue(current.starter, -1);
+  editor && editor.focus();
+  setOutput('<div style="color:#8b949e;font-size:13px">Press <span class="kbd">Ctrl+Enter</span> or click Run Tests.</div>');
+  activateTab('tests');
+  renderList();
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// RUN TESTS
+// ─────────────────────────────────────────────────────────────────────────────
+async function runCode() {
+  if (!pyodide || !current) return;
+  const btn = document.getElementById('run-btn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Running…';
+  activateTab('tests');
+
+  const userCode = editor.getValue();
+  const results = [];
+
+  for (const t of current.tests) {
+    try {
+      await pyodide.runPythonAsync(`
+${userCode}
+
+_r = ${t.call}
+_e = ${t.exp}
+_p = _r == _e
+_rr = repr(_r)
+_er = repr(_e)
+`);
+      results.push({
+        desc: t.desc,
+        call: t.call,
+        passed: !!pyodide.globals.get('_p'),
+        result: String(pyodide.globals.get('_rr')),
+        expected: String(pyodide.globals.get('_er')),
+      });
+    } catch (err) {
+      const msg = err.message || String(err);
+      const lines = msg.split('\n').filter(l => l.trim());
+      results.push({ desc: t.desc, call: t.call, passed: false, error: lines.slice(-2).join(' | ') });
+    }
+  }
+
+  renderResults(results);
+  if (results.every(r => r.passed)) {
+    solved.add(current.id);
+    localStorage.setItem('py_solved', JSON.stringify([...solved]));
+    renderList();
+  }
+  btn.disabled = false;
+  btn.textContent = '▶ Run Tests';
+}
+
+function renderResults(results) {
+  const passCount = results.filter(r => r.passed).length;
+  let html = results.every(r => r.passed)
+    ? `<div class="all-pass">🎉 All ${results.length} tests passed!</div>`
+    : `<div style="font-size:13px;color:#8b949e;margin-bottom:10px">${passCount}/${results.length} tests passed</div>`;
+
+  for (const r of results) {
+    const cls = r.error ? 'err' : r.passed ? 'pass' : 'fail';
+    const icon = r.error ? '⚠' : r.passed ? '✓' : '✗';
+    html += `<div class="test-row ${cls}">
+      <div class="t-icon">${icon}</div>
+      <div>
+        <div class="t-label">${esc(r.desc)}</div>
+        <div class="t-vals">${r.error
+          ? `<span style="color:#f85149">${esc(r.error)}</span>`
+          : `${esc(r.call)}<br>Got: <span style="color:${r.passed?'#2ea043':'#f85149'}">${esc(r.result)}</span>`
+            + (!r.passed ? `<br>Expected: <span style="color:#e6edf3">${esc(r.expected)}</span>` : '')
+        }</div>
+      </div>
+    </div>`;
+  }
+  setOutput(html);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// UI HELPERS
+// ─────────────────────────────────────────────────────────────────────────────
+function showHints() {
+  if (!current) return;
+  activateTab('hints');
+  setOutput(`<div class="hint-box">
+    <h4>Hints — ${esc(current.title)}</h4>
+    <ul>${current.hints.map(h=>`<li>${esc(h)}</li>`).join('')}</ul>
+  </div>`);
+}
+
+function showSolution() {
+  if (!current) return;
+  activateTab('solution');
+  setOutput(`<div class="sol-warn">💡 Try it yourself first — understanding the pattern matters more than memorising code.</div>
+  <pre class="sol-code">${esc(current.solution)}</pre>`);
+}
+
+function resetCode() {
+  if (!current || !editor) return;
+  editor.setValue(current.starter, -1);
+  editor.focus();
+}
+
+function activateTab(name) {
+  ['tests','hints','solution'].forEach(n => {
+    document.getElementById('tab-'+n).classList.toggle('active', n === name);
+  });
+}
+
+function setCategory(cat, el) {
+  category = cat;
+  document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderList();
+}
+
+function setOutput(html) {
+  document.getElementById('out-content').innerHTML = html;
+}
+
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// BOOT
+// ─────────────────────────────────────────────────────────────────────────────
+document.getElementById('search-box').addEventListener('input', e => {
+  query = e.target.value.toLowerCase();
+  renderList();
+});
+
+initEditor();
+renderList();
+initPyodide();
+</script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.25.1/full/pyodide.js"></script>
+</body>
+</html>
